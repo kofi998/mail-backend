@@ -1,0 +1,11 @@
+# .ko.yaml
+defaultBaseImage: gcr.io/distroless/static-debian12:latest
+builds:
+  - id: mail-server
+    main: ./cmd/mail-server
+    env:
+      - CGO_ENABLED=0
+  - id: mail-migrator
+    main: ./cmd/mail-migrator
+    env:
+      - CGO_ENABLED=0

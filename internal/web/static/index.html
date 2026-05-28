@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inbox Theater - Mail Backend Control Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/app.js" defer></script>
+</head>
+<body>
+    <!-- Background glowing ambient bubbles for premium depth -->
+    <div class="glow-bubble glow-1"></div>
+    <div class="glow-bubble glow-2"></div>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar glass">
+            <div class="logo">
+                <span class="logo-icon">🎭</span>
+                <h2>Inbox Theater</h2>
+            </div>
+            <nav class="nav-menu">
+                <a href="#account" class="nav-item active" id="nav-account">👤 Account & Keys</a>
+                <a href="#config" class="nav-item" id="nav-config">⚙️ Mail Setup Guide</a>
+                <a href="#rules" class="nav-item" id="nav-rules">⚡ Rules & Automation</a>
+                <a href="#admin" class="nav-item admin-only hidden" id="nav-admin">🛡️ Admin Console</a>
+            </nav>
+            <div class="user-profile">
+                <div class="user-avatar">👤</div>
+                <div class="user-details">
+                    <p class="user-email" id="profile-email">loading...</p>
+                    <span class="user-role" id="profile-role">User</span>
+                </div>
+            </div>
+            <button id="btn-logout" class="btn-logout">Logout</button>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header bar -->
+            <header class="main-header glass">
+                <h1 id="page-title">Account & Security</h1>
+                <div class="system-status">
+                    <span class="status-indicator online"></span>
+                    <span class="status-text">Mail Server Online</span>
+                </div>
+            </header>
+
+            <!-- Authentication Panel (Rendered as overlay if not signed in) -->
+            <section id="auth-panel" class="auth-wrapper glass">
+                <div class="auth-card">
+                    <span class="auth-icon">🎭</span>
+                    <h2>Welcome to Inbox Theater</h2>
+                    <p>Enter credentials to manage your mailboxes</p>
+                    <form id="form-login" class="form-group">
+                        <label for="login-email">Email Address</label>
+                        <input type="email" id="login-email" required placeholder="name@domain.com">
+                        
+                        <label for="login-password">Password</label>
+                        <input type="password" id="login-password" required placeholder="••••••••">
+                        
+                        <button type="submit" class="btn btn-primary">Sign In</button>
+                        <div id="login-error" class="alert error hidden" style="margin-top: 0.5rem; text-align: left; line-height: 1.4;"></div>
+                    </form>
+                    <div id="self-provision-section" class="auth-footer hidden">
+                        <p>Don't have an account? <a href="#" id="toggle-register">Create Account</a></p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 1: Account Settings & Developer Keys -->
+            <section id="panel-account" class="tab-panel active">
+                <div class="grid-2">
+                    <div class="card glass">
+                        <h3>🔑 Change Password</h3>
+                        <p class="card-desc">Keep your secure IMAP credentials up to date.</p>
+                        <form id="form-password" class="form-group">
+                            <label for="pass-current">Current Password</label>
+                            <input type="password" id="pass-current" required placeholder="••••••••">
+                            
+                            <label for="pass-new">New Password</label>
+                            <input type="password" id="pass-new" required placeholder="••••••••">
+                            
+                            <button type="submit" class="btn btn-primary">Update Password</button>
+                        </form>
+                        <div id="password-message" class="alert hidden"></div>
+                    </div>
+
+                    <div class="card glass">
+                        <h3>🛠️ Developer API Keys</h3>
+                        <p class="card-desc">Generate static credentials to programmatically submit and read emails via JSON APIs.</p>
+                        <button id="btn-create-key" class="btn btn-secondary">+ Generate API Key</button>
+                        
+                        <div class="api-keys-list" id="api-keys-container">
+                            <!-- Populated dynamically via JS -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 2: Mail Client Config Guide -->
+            <section id="panel-config" class="tab-panel">
+                <div class="card glass">
+                    <h3>🍎 Connecting Apple Mail & Other Clients</h3>
+                    <p class="card-desc">Your mail backend supports secure authentication protocols over SSL/TLS. Use the following parameters to map standard clients:</p>
+                    
+                    <div class="config-table">
+                        <div class="config-row header">
+                            <div>Setting</div>
+                            <div>IMAP (Incoming)</div>
+                            <div>SMTP (Outgoing)</div>
+                        </div>
+                        <div class="config-row">
+                            <div class="label">Server Hostname</div>
+                            <div class="host-val" id="config-host-in">mail.domain.com</div>
+                            <div class="host-val" id="config-host-out">mail.domain.com</div>
+                        </div>
+                        <div class="config-row">
+                            <div class="label">Secure Port</div>
+                            <div><strong>993</strong> (IMAPS / Explicit TLS)</div>
+                            <div><strong>587</strong> (STARTTLS) or <strong>465</strong></div>
+                        </div>
+                        <div class="config-row">
+                            <div class="label">Non-Secure Port</div>
+                            <div><strong>143</strong> (STARTTLS encryption)</div>
+                            <div><strong>2525</strong> / <strong>25</strong> (Transients)</div>
+                        </div>
+                        <div class="config-row">
+                            <div class="label">Username</div>
+                            <div class="user-val text-neon" id="config-username">your_email@domain.com</div>
+                            <div class="user-val text-neon" id="config-username-smtp">your_email@domain.com</div>
+                        </div>
+                    </div>
+
+                    <div class="apple-mail-alert">
+                        <span class="alert-icon">💡</span>
+                        <p><strong>Apple Mail Tip:</strong> When setting up on macOS/iOS, select <strong>Other Mail Account...</strong>. Enter your full email address and password. If auto-discover checks fail initially, enter the explicit incoming and outgoing hostnames shown above.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 3: Rules & Workflow Automations -->
+            <section id="panel-rules" class="tab-panel">
+                <div class="card glass">
+                    <div class="rules-header">
+                        <div>
+                            <h3>⚡ Email Rules & Workflows</h3>
+                            <p class="card-desc">Automate incoming email flows. Execute moves, append tags, trigger HTTP webhooks, or request AI summary generations.</p>
+                        </div>
+                        <div class="rules-actions">
+                            <button id="btn-export-rules" class="btn btn-secondary">📥 Export JSON</button>
+                            <button id="btn-import-rules" class="btn btn-secondary">📤 Import JSON</button>
+                            <button id="btn-create-rule" class="btn btn-primary">+ Create Rule</button>
+                        </div>
+                    </div>
+
+                    <!-- Hidden Form overlay for importing rules -->
+                    <div id="rule-import-modal" class="modal glass hidden">
+                        <div class="modal-content">
+                            <h4>Import Rules Configuration</h4>
+                            <textarea id="import-rules-json" placeholder="Paste your exported rules JSON block here..."></textarea>
+                            <div class="modal-buttons">
+                                <button id="btn-confirm-import" class="btn btn-primary">Load Rules</button>
+                                <button id="btn-cancel-import" class="btn btn-secondary">Cancel</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Hidden Form overlay for adding/editing a rule -->
+                    <div id="rule-edit-modal" class="modal glass hidden">
+                        <form id="form-rule" class="modal-content form-group">
+                            <h4 id="rule-modal-title">Define Workflow Rule</h4>
+                            <label for="rule-name">Rule Name</label>
+                            <input type="text" id="rule-name" required placeholder="e.g., Auto-Route Production Alerts">
+
+                            <label for="rule-operator">Conditions Match Type</label>
+                            <select id="rule-operator">
+                                <option value="AND">ALL conditions must match (AND)</option>
+                                <option value="OR">ANY condition can match (OR)</option>
+                            </select>
+
+                            <hr>
+                            <h5>Condition Triggers</h5>
+                            <div id="conditions-container">
+                                <!-- Trigger lines populated here -->
+                            </div>
+                            <button type="button" id="btn-add-condition" class="btn btn-secondary btn-sm">+ Add Condition</button>
+
+                            <hr>
+                            <h5>Workflow Actions</h5>
+                            <div id="actions-container">
+                                <!-- Action lines populated here -->
+                            </div>
+                            <button type="button" id="btn-add-action" class="btn btn-secondary btn-sm">+ Add Action</button>
+
+                            <div class="modal-buttons">
+                                <button type="submit" class="btn btn-primary">Save Workflow Rule</button>
+                                <button type="button" id="btn-cancel-rule" class="btn btn-secondary">Cancel</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="rules-list" id="rules-container">
+                        <!-- Populated dynamically via JS -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 4: Admin Dashboard Console -->
+            <section id="panel-admin" class="tab-panel">
+                <div class="grid-3 mb-4">
+                    <div class="stats-card glass">
+                        <span class="stats-icon">👥</span>
+                        <div class="stats-info">
+                            <span class="stats-label">Total Active Users</span>
+                            <h2 id="stat-users">0</h2>
+                        </div>
+                    </div>
+                    <div class="stats-card glass">
+                        <span class="stats-icon">📂</span>
+                        <div class="stats-info">
+                            <span class="stats-label">Total Mailboxes</span>
+                            <h2 id="stat-mailboxes">0</h2>
+                        </div>
+                    </div>
+                    <div class="stats-card glass">
+                        <span class="stats-icon">💾</span>
+                        <div class="stats-info">
+                            <span class="stats-label">Total Database Size</span>
+                            <h2 id="stat-db-size">0 MB</h2>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <!-- User creation card -->
+                    <div class="card glass">
+                        <h3>👤 User Provisioning</h3>
+                        <p class="card-desc">Create new accounts with custom global roles.</p>
+                        <form id="form-admin-create-user" class="form-group">
+                            <label for="admin-email">Email Address</label>
+                            <input type="email" id="admin-email" required placeholder="colleague@domain.com">
+                            
+                            <label for="admin-password">Initial Password</label>
+                            <input type="password" id="admin-password" required placeholder="••••••••">
+                            
+                            <label for="admin-role">System Role</label>
+                            <select id="admin-role">
+                                <option value="user">User (Standard Access)</option>
+                                <option value="admin">Administrator (Global Root)</option>
+                            </select>
+                            
+                            <button type="submit" class="btn btn-primary">Create Account</button>
+                        </form>
+                        <div id="admin-create-message" class="alert hidden"></div>
+                    </div>
+
+                    <!-- System configuration settings -->
+                    <div class="card glass">
+                        <h3>⚙️ Operational Settings</h3>
+                        <p class="card-desc">Configure system-wide environment behavior flags.</p>
+                        <div class="setting-toggle">
+                            <div>
+                                <strong class="toggle-title">User Self-Provisioning</strong>
+                                <p class="toggle-desc">Allows users to create their own accounts from the login page.</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="toggle-self-provision">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+</body>
+</html>

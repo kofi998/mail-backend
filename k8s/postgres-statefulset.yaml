@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: mail-postgres
+  namespace: default
+  labels:
+    app: mail-postgres
+spec:
+  serviceName: mail-postgres-service
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mail-postgres
+  template:
+    metadata:
+      labels:
+        app: mail-postgres
+    spec:
+      containers:
+      - name: postgres
+        image: pgvector/pgvector:pg16
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 5432
+          name: postgres
+        env:
+        - name: POSTGRES_DB
+          value: mail_backend
+        - name: POSTGRES_USER
+          value: mail_admin
+        - name: POSTGRES_PASSWORD
+          value: mail_secret
+        volumeMounts:
+        - name: postgres-persistent-storage
+          mountPath: /var/lib/postgresql/data
+  volumeClaimTemplates:
+  - metadata:
+      name: postgres-persistent-storage
+    spec:
+      accessModes: [ "ReadWriteOnce" ]
+      resources:
+        requests:
+          storage: 10Gi

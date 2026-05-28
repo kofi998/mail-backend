@@ -1,0 +1,29 @@
+# Binary files
+bin/
+mail-server
+mail-migrator
+
+# Configuration Parameter Files
+config.json
+config.env
+.env
+.env.*
+
+# TLS/SSL credentials
+*.key
+*.pem
+*.crt
+/etc/ssl/certs/mail/
+.certs/
+
+# Local databases (e.g. CLI migrator progress cache)
+migration_progress.db
+*.db-journal
+
+# Local IDEs
+.idea/
+.vscode/
+.DS_Store
+
+# Dependency directories
+vendor/

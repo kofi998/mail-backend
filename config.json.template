@@ -1,0 +1,5 @@
+{
+  "gcp_project_id": "YOUR_GCP_PROJECT_ID",
+  "gar_location": "us-central1",
+  "gar_repository": "YOUR_ARTIFACT_REGISTRY_REPO_NAME"
+}

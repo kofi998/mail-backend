@@ -1,0 +1,58 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mail-server
+  namespace: default
+  labels:
+    app: mail-server
+spec:
+  replicas: 2 # Multiple replicas demonstrating stateless synchronization via LISTEN/NOTIFY
+  selector:
+    matchLabels:
+      app: mail-server
+  template:
+    metadata:
+      labels:
+        app: mail-server
+    spec:
+      containers:
+      - name: mail-server
+        # Built via ko publish/ko build and pushed to GKE GAR target
+        image: ko.local/mail-server # Replace with your target Artifact Registry URL after running ./go-build.sh
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 8080
+          name: web-api
+        - containerPort: 25
+          name: smtp-in
+        - containerPort: 143
+          name: imap-in
+        env:
+        - name: DB_HOST
+          value: "mail-postgres-service"
+        - name: DB_PORT
+          value: "5432"
+        - name: DB_USER
+          value: "mail_admin"
+        - name: DB_PASSWORD
+          value: "mail_secret"
+        - name: DB_NAME
+          value: "mail_backend"
+        - name: EMBEDDING_PROVIDER
+          value: "local"
+        - name: WEB_API_PORT
+          value: "8080"
+        - name: SMTP_PORT
+          value: "25"
+        - name: IMAP_PORT
+          value: "143"
+        # Admin bootstrapping credentials configured via env vars
+        - name: ADMIN_EMAIL
+          value: "admin@localhost" # Modify to target your preferred admin email in production
+        - name: ADMIN_PASSWORD
+          # SECURE RECOMMENDATION: Retrieve from a Kubernetes Secret in production
+          # valueFrom:
+          #   secretKeyRef:
+          #     name: mail-server-secrets
+          #     key: admin-password
+          value: "adminsecret" # Quickstart default password (change this!)

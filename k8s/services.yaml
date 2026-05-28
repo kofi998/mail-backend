@@ -1,0 +1,37 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: mail-postgres-service
+  namespace: default
+  labels:
+    app: mail-postgres
+spec:
+  ports:
+  - port: 5432
+    targetPort: 5432
+    name: postgres
+  selector:
+    app: mail-postgres
+  clusterIP: None # Headless service for StatefulSet
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mail-server-service
+  namespace: default
+  labels:
+    app: mail-server
+spec:
+  type: LoadBalancer # Exposes the ports to external traffic on GKE
+  ports:
+  - port: 80
+    targetPort: 8080
+    name: web-api
+  - port: 25
+    targetPort: 25
+    name: smtp
+  - port: 143
+    targetPort: 143
+    name: imap
+  selector:
+    app: mail-server
